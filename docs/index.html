@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baccarat Lab</title>
+<style>
+  :root { --ink: #0d2b32; --text: #33494f; --teal: #0f3d33; --yellow: #f2b134; --line: #d3ddd8; --tag: #e6eeea; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: var(--text); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; padding: 40px 20px 72px; }
+  h1, h2, h3 { color: var(--ink); line-height: 1.15; margin: 0; letter-spacing: -.02em; }
+  h1 { font-size: clamp(36px, 7vw, 60px); font-weight: 800; }
+  h2 { font-size: 26px; }
+  h3 { font-size: 18px; }
+  p { margin: 0; max-width: 64ch; }
+  button { font: inherit; }
+  :focus-visible { outline: 3px solid #b04a0c; outline-offset: 3px; }
+  [hidden] { display: none !important; }
+  main > p { margin: 14px 0 28px; }
+  .button { display: inline-block; padding: .75rem 1.4rem; border: 1.5px solid var(--ink); border-radius: 4px; color: var(--ink); text-decoration: none; font-weight: 600; line-height: 1.3; }
+  .button:hover { background: var(--tag); }
+  .button.solid { background: var(--ink); color: #fff; }
+  .button.solid:hover { background: var(--teal); border-color: var(--teal); }
+  .stage { position: relative; min-width: 0; background: var(--yellow); overflow: hidden; }
+  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; opacity: 0; }
+  .stage canvas:active { cursor: grabbing; }
+  .stage canvas:focus-visible { outline: 3px solid var(--ink); outline-offset: -6px; }
+  .picker { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+  .picker.one, .picker.two { grid-template-columns: 1fr; }
+  .picker button { font: inherit; font-size: 1rem; font-weight: 600; line-height: 1.2; min-height: 2.75rem; padding: .4rem .5rem; color: var(--ink); background: #fff; border: 1.5px solid var(--ink); border-radius: 4px; cursor: pointer; }
+  .picker button:hover { background: var(--tag); }
+  .picker button[aria-pressed=true] { background: var(--ink); color: #fff; }
+  .info { color: var(--ink); min-height: 3.3em; }
+  .info strong { display: block; font-size: 1.125rem; }
+  .info span + span::before { content: ". "; }
+  .card { display: grid; grid-template-columns: 1fr 1.15fr; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .card + .card { margin-top: 2rem; }
+  .card h3 { font-size: 1.625rem; line-height: 1.15; }
+  .panel { display: grid; grid-template-columns: 1fr 21rem; grid-template-rows: 1fr auto; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; scroll-margin-top: 1rem; }
+  .panel .stage { min-height: 32rem; }
+  .panel .info { grid-column: 1; padding: 1rem 1.5rem; border-top: 1px solid var(--line); max-width: none; }
+  .controls { grid-column: 2; grid-row: 1 / span 2; border-left: 1px solid var(--line); padding: 1.5rem; display: grid; gap: 1.5rem; align-content: start; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: .6rem; }
+  legend { color: var(--ink); font-weight: 700; font-stretch: 100%; padding: 0; margin-bottom: .6rem; }
+  .says { font-size: 1rem; line-height: 1.45; min-height: 2.9em; }
+  .slide { display: grid; grid-template-columns: 1fr auto; line-height: 1.3; font-size: 1rem; }
+  .slide output { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  input[type=range] { grid-column: 1 / -1; width: 100%; height: 2rem; margin: 0; accent-color: var(--ink); cursor: grab; }
+  .block { margin-top: 4.5rem; display: grid; gap: 1.1rem; justify-items: start; }
+  .steps { list-style: none; counter-reset: s; margin: .75rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 2rem 1.75rem; width: 100%; }
+  .steps.three { grid-template-columns: repeat(3, 1fr); }
+  .steps li { counter-increment: s; display: grid; gap: .6rem; justify-items: start; grid-row: span 4; grid-template-rows: subgrid; row-gap: .6rem; }
+  .steps li::before { content: counter(s); display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--yellow); color: var(--ink); font-weight: 750; }
+  .steps button, .block > button { font: inherit; font-weight: 600; background: #fff; cursor: pointer; }
+  .steps button { padding: .55rem 1rem; }
+  .scroll { width: 100%; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; text-align: left; }
+  th, td { padding: .7rem 1.5rem .7rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--ink); font-weight: 600; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .code { grid-template-columns: 1fr 1.35fr; gap: 2rem 3.5rem; align-items: start; }
+  .code > div { display: grid; gap: 1.1rem; }
+  .code figure { margin: 0; min-width: 0; width: 100%; }
+  pre { margin: 0; padding: 1.5rem; background: var(--ink); color: #e9f1f1; border-radius: 6px; overflow-x: auto; font: .875rem/1.6 ui-monospace, Menlo, Consolas, monospace; }
+  figcaption { margin-top: .75rem; font-size: 1rem; }
+  .game .stage { display: grid; align-content: center; justify-items: center; gap: 1.5rem; padding: 2.5rem 1.5rem 2rem; overflow: visible; }
+  .say { color: var(--ink); font-size: 1.1875rem; font-weight: 600; line-height: 1.4; text-align: center; text-wrap: balance; min-height: 2.8em; max-width: 34ch; margin-top: .5rem; }
+  .moves { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; min-height: 3.1rem; }
+  .moves button { font: inherit; font-weight: 600; line-height: 1.3; cursor: pointer; }
+  .moves .button:not(.solid) { background: transparent; }
+  .moves .button:not(.solid):hover { background: #ffffff66; }
+  .game .info { min-height: 0; }
+  .game .says { min-height: 5.8em; }
+  #run:disabled { opacity: .5; cursor: default; }
+  .chart { position: relative; width: 100%; }
+  .chart svg { display: block; width: 100%; height: auto; }
+  .chart text { font: 500 13px system-ui, sans-serif; fill: var(--text); }
+  #results th { white-space: nowrap; }
+  .key { display: inline-block; width: 1.1rem; height: 4px; border-radius: 2px; margin-right: .6rem; vertical-align: middle; }
+  .many { width: 100%; display: grid; gap: 1.25rem; padding: 1.75rem; background: var(--yellow); border-radius: 8px; }
+  .many .slide { color: var(--ink); font-weight: 600; max-width: 32rem; }
+  @keyframes land { from { transform: scale(2.4); opacity: 0; } }
+  .legend { display: flex; flex-wrap: wrap; gap: .3rem 1.75rem; font-size: 1rem; }
+  .many .button { justify-self: start; font: inherit; font-weight: 600; line-height: 1.3; cursor: pointer; }
+  .many .button:not(.solid) { background: transparent; }
+  .many .button:not(.solid):hover { background: #ffffff66; }
+  .many .button:disabled { opacity: .5; cursor: default; }
+  .block sup { line-height: 0; }
+  @media (max-width: 64rem) {
+    .steps { grid-template-columns: 1fr 1fr; }
+    .panel { grid-template-columns: 1fr; grid-template-rows: none; }
+    .panel { overflow: clip; }
+    .panel .stage { min-height: 0; height: clamp(15rem, 40vh, 28rem); position: sticky; top: 0; z-index: 2; }
+    .controls { grid-column: 1; grid-row: auto; border-left: 0; border-top: 1px solid var(--line); }
+  }
+  @media (max-width: 52rem) {
+    .intro, .title, .card, .about, .code, .facts { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 64rem) {
+    .panel.game .stage { position: relative; height: auto; }
+    .game .says { min-height: 0; }
+  }
+  @media (max-width: 44rem) {
+    .many { padding: 1.25rem; }
+    .block th, .block td { padding-right: .9rem; }
+    .steps, .steps.three { grid-template-columns: 1fr; }
+    .controls, .panel .info { padding: 1.25rem; }
+    .block { margin-top: 3.5rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation-duration: 1ms !important; animation-delay: 0s !important; }
+  }
+  @media (max-width: 44rem) {
+    .game .stage { padding-inline: .75rem; }
+  }
+  .pc { width: var(--card, 4.25rem); aspect-ratio: 5 / 7; perspective: 40rem; animation: dealt .3s cubic-bezier(.3, .7, .3, 1); }
+  .pc > div { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .35s cubic-bezier(.3, .7, .3, 1); }
+  .pc.down > div { transform: rotateY(180deg); }
+  .pc i { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; border-radius: 6px; border: 1.5px solid var(--ink); background: #fff; color: var(--ink); font-style: normal; line-height: 1; backface-visibility: hidden; }
+  .pc i b { font-size: calc(var(--card, 4.25rem) * .4); font-weight: 750; }
+  .pc i span { font-size: calc(var(--card, 4.25rem) * .42); }
+  .pc.red i { color: #c22f1f; }
+  .pc i + i { transform: rotateY(180deg); background: repeating-linear-gradient(45deg, var(--teal) 0 5px, var(--ink) 5px 10px); box-shadow: inset 0 0 0 4px #fff; }
+  .pc.third { transform: rotate(90deg); margin-inline: .8rem; animation: none; }
+  @keyframes dealt { from { transform: translate(6rem, -5rem) rotate(12deg); opacity: 0; } }
+  .felt { align-content: center; gap: 1.1rem !important; }
+  .table { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 2rem; align-items: start; width: min(100%, 42rem); }
+  .table.one { grid-template-columns: 1fr; gap: .9rem; }
+  .hand { display: grid; justify-items: center; align-content: start; gap: .5rem; padding: .7rem .5rem; border-radius: 8px; border: 2px solid transparent; transition: background .3s, border-color .3s; }
+  .hand.won { background: #ffffff80; border-color: var(--ink); }
+  .hand.active { border-color: var(--ink); }
+  .cards { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .4rem; min-height: calc(var(--card, 4.25rem) * 1.4); }
+  .total { color: var(--ink); font-size: 1.5rem; font-weight: 750; line-height: 1.2; min-height: 1.2em; font-variant-numeric: tabular-nums; }
+  .result { color: var(--ink); font-weight: 600; font-size: 1rem; line-height: 1.3; min-height: 1.3em; }
+  .say.wide { max-width: 46ch; margin: 0; }
+  .felt .moves { min-height: 3.1rem; }
+  .moves.left { justify-content: flex-start; }
+  .game .felt + .controls .says { min-height: 4.4em; }
+  .small { font-size: 1rem; line-height: 1.45; }
+  .controls .small { color: var(--ink); font-weight: 700; font-stretch: 100%; margin-bottom: .5rem; }
+  .costs { list-style: none; margin: .5rem 0 0; padding: 0; width: 100%; display: grid; gap: .8rem; }
+  .costs li { display: grid; grid-template-columns: 14rem 1fr; align-items: center; column-gap: 1.25rem; color: var(--ink); font-weight: 600; line-height: 1.3; position: relative; }
+  .costs small { display: block; color: var(--text); font-size: .9375rem; font-weight: 400; }
+  .costs i { grid-column: 2; grid-row: 1; height: 1.75rem; width: calc((100% - 6rem) * var(--w)); min-width: 3px; border-radius: 3px; background: #d2540a; transform: scaleX(0); transform-origin: left; transition: transform .8s cubic-bezier(.3, .7, .3, 1); transition-delay: calc(var(--i) * 70ms); }
+  .costs i.good { background: var(--teal); }
+  .costs b { grid-column: 2; grid-row: 1; margin-left: calc((100% - 6rem) * var(--w) + .7rem); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .costs.grown i { transform: none; }
+  .grid-table { width: auto; border-collapse: separate; border-spacing: 2px; text-align: center; }
+  .grid-table th { padding: .15rem .3rem; border: 0; text-align: center; font-size: 1rem; font-variant-numeric: tabular-nums; }
+  .grid-table td { padding: 0; border: 0; }
+  .grid-table caption { text-align: left; color: var(--ink); font-weight: 700; font-stretch: 100%; padding-bottom: .5rem; }
+  .grid-table button { display: block; width: 100%; min-width: 2.1rem; height: 2.1rem; padding: 0; border: 0; border-radius: 3px; color: #fff; font: 700 1rem/1 system-ui, sans-serif; cursor: pointer; transition: transform .15s; }
+  .grid-table button:hover { transform: scale(1.12); }
+  .grid-table button[aria-pressed=true] { outline: 3px solid var(--ink); outline-offset: 1px; position: relative; z-index: 1; }
+  .legend .key { height: .8rem; }
+  .beads { display: grid; grid-template-rows: repeat(6, 1.25rem); grid-auto-flow: column; grid-auto-columns: 1.25rem; gap: 3px; min-height: 8.5rem; }
+  .beads i { border-radius: 50%; color: #fff; font: 700 .75rem/1.25rem system-ui, sans-serif; text-align: center; animation: land .3s; }
+  #rule-grid button { min-width: 3.4rem; height: 2.3rem; }
+  .draw { background: var(--teal) !important; }
+  .stand { background: #b04a0c !important; }
+  .wrong { box-shadow: inset 0 0 0 4px var(--yellow); }
+  .key.wrong { background: #b04a0c; width: 1.3rem; box-shadow: inset 0 0 0 3px var(--yellow); }
+  .ranks { display: grid; grid-template-columns: repeat(5, 1fr); gap: .5rem 1.75rem; }
+  .ranks .slide { max-width: none; }
+  .edges { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 14rem)); gap: .75rem; min-height: 6.4rem; }
+  .edges li { background: #fff; border-radius: 6px; padding: .8rem 1rem; display: grid; line-height: 1.3; color: var(--ink); transition: background .3s, color .3s; }
+  .edges b { font-size: 1.625rem; font-variant-numeric: tabular-nums; }
+  .edges .up { background: var(--ink); color: #fff; }
+  .mS { background: #c04b08; }
+  .mH { background: #257de0; }
+  .mD { background: #0f8a5f; }
+  .mP { background: #8a1f6e; }
+  .slot { width: var(--card, 4.25rem); aspect-ratio: 5 / 7; border: 2px dashed #0d2b3255; border-radius: 6px; }
+  @media (max-width: 64rem) {
+    .ranks { grid-template-columns: repeat(2, 1fr); }
+    .game .felt + .controls .says { min-height: 0; }
+  }
+  @media (max-width: 44rem) {
+    .table { gap: .5rem; --card: 3rem; }
+    .table .total { font-size: 1.25rem; }
+    .costs li { grid-template-columns: 1fr; row-gap: .25rem; }
+    .costs i, .costs b { grid-column: 1; grid-row: 2; }
+    .grid-table button, #rule-grid button { min-width: 1.75rem; height: 1.9rem; }
+    .edges li { padding: .6rem .7rem; }
+    .edges b { font-size: 1.25rem; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Baccarat Lab</h1>
+  <p>Baccarat has no decisions. You pick a side and the cards do the rest. So is there a best strategy? I counted every possible hand to find out.</p>
+
+  <section class="panel game" aria-label="Play baccarat">
+    <div class="stage felt">
+      <div class="table">
+        <div class="hand" id="p-hand"><h3>Player</h3><div class="cards" id="p-cards"></div><b class="total" id="p-total"></b></div>
+        <div class="hand" id="b-hand"><h3>Banker</h3><div class="cards" id="b-cards"></div><b class="total" id="b-total"></b></div>
+      </div>
+      <p class="say wide" id="say" aria-live="polite"></p>
+      <div class="moves" id="moves"></div>
+    </div>
+    <div class="controls">
+      <fieldset><legend>Choose a bet</legend>
+        <div class="picker one" id="bets"></div>
+        <p class="says" id="rule" aria-live="polite"></p>
+      </fieldset>
+      <div><p class="small">This shoe so far</p><div class="beads" id="beads" aria-hidden="true"></div></div>
+    </div>
+    <p class="info" id="record"></p>
+  </section>
+
+  <section class="block">
+    <h2>Do the patterns mean anything?</h2>
+    <p>Casinos put up a scoreboard so people can look for streaks. This tries five ways to bet on 2 million hands. The four on the chart all end up in the same narrow band, because the shoe doesn't remember who won. Betting on ties is so much worse that it's only in the table.</p>
+    <button type="button" class="button" id="run">Run it again</button>
+    <div class="chart" id="chart"></div>
+    <p class="legend"><span><span class="key" style="background:#0d2b32;opacity:.3;height:.6rem"></span>Between the exact costs of banker and player</span><span id="hands"></span></p>
+    <div class="scroll"><table>
+      <thead><tr><th>System</th><th class="num">Cost per $100 bet</th><th class="num">Exact</th></tr></thead>
+      <tbody id="results"></tbody>
+    </table></div>
+  </section>
+
+  <section class="block">
+    <h2>What every bet really costs</h2>
+    <p>These are exact. There are 4,998,398,275,503,360 ways to deal six cards from eight decks, and the program counts all of them. This is what the casino keeps from each $100 you bet, on average.</p>
+    <ul class="costs" id="costs"></ul>
+  </section>
+
+  <section class="block">
+    <h2>So what's the best strategy?</h2>
+    <ol class="steps three">
+      <li><h3>Bet on the banker</h3><p>The banker goes last and gets to react to the player's card, so it wins a little more often. Even after the 5% commission it's the cheapest bet.</p></li>
+      <li><h3>Never bet the tie</h3><p>It costs about 13 times as much as banker. Most of the side bets are nearly as bad.</p></li>
+      <li><h3>Ignore the scoreboard</h3><p>Following streaks costs the same as betting against them. The only thing that changes your odds is which bet you pick.</p></li>
+    </ol>
+  </section>
+
+  <section class="block">
+    <h2>The rule that isn't quite right</h2>
+    <p>The banker's third card follows a strange-looking table. I had the program work out what would really be best in all 88 situations. The rule gets 86 of them right. Tap a square to see the numbers.</p>
+    <div class="scroll"><table class="grid-table" id="rule-grid"></table></div>
+    <p class="legend"><span><span class="key draw"></span>Draw</span><span><span class="key stand"></span>Stand</span><span><span class="key wrong"></span>The rule is wrong</span></p>
+    <p class="info" id="rule-says" aria-live="polite"></p>
+  </section>
+
+  <section class="block">
+    <h2>Can you count cards?</h2>
+    <p>In blackjack, the cards that are gone can put the odds in your favour. Try it here. Every time you move a slider, the page counts every possible hand from the cards that are left.</p>
+    <div class="many">
+      <div class="moves left" id="presets"></div>
+      <div class="ranks" id="ranks"></div>
+      <ul class="edges" id="rig"></ul>
+      <p class="info" id="rig-says" aria-live="polite"></p>
+    </div>
+    <p>I also gave the C++ engine a perfect card counter that works out the exact odds before every hand. Over 245,396 hands it found a good bet 0.6% of the time, which isn't worth sitting there for.</p>
+  </section>
+
+  <section class="block code">
+    <div>
+      <h2>Counting five quadrillion hands</h2>
+      <p>Checking every deal one at a time would take years. But only a card's value matters, and there are just 10 of those, so the C++ engine multiplies instead of repeating itself. The whole count takes less than a millisecond.</p>
+      <p>Python counts everything again in a different order, using whole numbers only. Both match the published totals down to the last hand.</p>
+      <p>The simulator then deals real shoes on every core to check it, at about 40 million hands a second.</p>
+    </div>
+    <figure>
+      <pre tabindex="0"><code>constexpr bool banker_draws(int total, int third) {
+  if (third == none) return total &lt;= 5;
+  switch (total) {
+      case 0: case 1: case 2: return true;
+      case 3: return third != 8;
+      case 4: return third &gt;= 2 &amp;&amp; third &lt;= 7;
+      case 5: return third &gt;= 4 &amp;&amp; third &lt;= 7;
+      case 6: return third == 6 || third == 7;
+      default: return false;
+  }
+}</code></pre>
+      <figcaption>The banker's whole rulebook, from the C++ engine.</figcaption>
+    </figure>
+  </section>
+</main>
+
+<script>
+// Shared by the card game pages: small helpers and the playing cards themselves.
+const $ = id => document.getElementById(id);
+const num = n => Math.round(n).toLocaleString('en');
+const pct = (x, places = 1) => (100 * x).toFixed(places) + '%';
+const signed = (x, places = 0) => (x < 0 ? '−' : '+') + '$' + Math.abs(x).toLocaleString('en', { minimumFractionDigits: places, maximumFractionDigits: places });
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const wait = ms => new Promise(done => setTimeout(done, calm.matches ? 0 : ms));
+
+// xorshift128 in plain integers, because the simulations need many millions of numbers.
+let [x0, x1, x2, x3] = crypto.getRandomValues(new Int32Array(4));
+x0 |= 1;
+function bits() {
+  let t = x3;
+  x3 = x2; x2 = x1; x1 = x0;
+  t ^= t << 11; t ^= t >>> 8;
+  return (x0 = t ^ x0 ^ (x0 >>> 19)) >>> 0;
+}
+const below = n => Math.floor(bits() / 4294967296 * n);
+
+// A card is 4 * rank + suit, with rank 0 for a two up to 12 for an ace.
+const RANKS = '23456789TJQKA', SUITS = ['♣', '♦', '♥', '♠'];
+const rankName = card => RANKS[card >> 2].replace('T', '10');
+function cardElement(card, down) {
+  const box = document.createElement('div');
+  box.className = 'pc' + (down ? ' down' : '') + (card % 4 === 1 || card % 4 === 2 ? ' red' : '');
+  // The odd character keeps phones from turning the suits into emoji.
+  box.innerHTML = `<div><i><b>${rankName(card)}</b><span>${SUITS[card % 4]}\uFE0E</span></i><i></i></div>`;
+  box.setAttribute('aria-hidden', 'true');
+  return box;
+}
+function shuffled(decks) {
+  const cards = Array.from({ length: 52 * decks }, (_, i) => i % 52);
+  for (let i = cards.length - 1; i > 0; i--) {
+    const j = below(i + 1);
+    [cards[i], cards[j]] = [cards[j], cards[i]];
+  }
+  return cards;
+}
+
+function buttons(box, ...items) {
+  const had = box.contains(document.activeElement);
+  box.replaceChildren(...items.map(([label, act], i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = i ? 'button' : 'button solid';
+    b.textContent = label;
+    b.onclick = act;
+    return b;
+  }));
+  if (had && box.firstChild) box.firstChild.focus({ preventScroll: true });
+}
+// A row of buttons where one is chosen.
+function picker(box, options, start, act) {
+  const press = key => { for (const b of box.children) b.setAttribute('aria-pressed', b.dataset.key === key); };
+  for (const key in options) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.key = key;
+    b.textContent = options[key];
+    b.onclick = () => { press(key); act(key); };
+    box.append(b);
+  }
+  press(start);
+}
+function whenSeen(box, act) {
+  new IntersectionObserver((entries, watch) => {
+    if (!entries.some(e => e.isIntersecting)) return;
+    watch.disconnect();
+    act();
+  }, { threshold: .2 }).observe(box);
+}
+let pageWidth = innerWidth;
+function onWidth(act) {
+  addEventListener('resize', () => { if (innerWidth !== pageWidth) requestAnimationFrame(() => { pageWidth = innerWidth; act(); }); });
+}
+
+// Exact numbers from the Python solver: what the banker gains by drawing, in cents per $1.
+const GAIN = [[46.2,93.2,96.0,80.6,65.1,49.7,45.9,54.0,62.0,70.0,78.1],[46.0,62.9,77.4,80.4,65.0,49.5,34.1,30.3,38.3,46.3,54.8],[46.0,39.3,47.2,61.8,64.9,49.5,34.1,18.5,14.8,23.3,31.3],[46.1,15.7,23.7,31.5,46.3,49.3,33.9,18.4,3.5,-0.2,7.8],[46.0,-7.8,0.2,8.1,16.0,30.8,33.8,18.8,3.4,-12.1,-15.7],[46.2,-31.2,-23.1,-15.1,-7.3,0.7,16.0,18.9,3.5,-12.0,-27.4],[7.9,-43.0,-46.6,-38.6,-30.6,-22.3,-14.2,0.4,3.4,-12.1,-27.5],[-69.1,-43.0,-58.4,-62.0,-53.5,-45.7,-37.7,-29.6,-15.0,-12.1,-27.5]];
+
+const worth = card => { const r = card >> 2; return r === 12 ? 1 : r < 8 ? r + 2 : 0; };
+const bankerDraws = (total, third) => total <= 2 || (third === null ? total <= 5
+  : total === 3 ? third !== 8 : total === 4 ? third >= 2 && third <= 7 : total === 5 ? third >= 4 && third <= 7
+    : total === 6 && (third === 6 || third === 7));
+const SIDES = ['Player', 'Banker', 'Tie'], COLOURS = ['#257de0', '#d2540a', '#0f8a5f'];
+
+/* The table */
+let shoe = [], bet = 1, money = 0, played = 0, dealing = 0, beads = [];
+const say = text => { $('say').textContent = text; };
+function record() {
+  $('record').textContent = played ? `${num(played)} ${played === 1 ? 'hand' : 'hands'} at $100 each: ${signed(money)}. In the long run this bet costs $${[1.24, 1.06, 14.36][bet].toFixed(2)} a hand.`
+    : 'Every bet is $100. Your results will show up here.';
+}
+function drawBeads() {
+  $('beads').innerHTML = beads.slice(-72).map(w => `<i style="background:${COLOURS[w]}" title="${SIDES[w]}">${SIDES[w][0]}</i>`).join('');
+}
+// Works out a whole hand first. The table then shows it one card at a time.
+function dealHand() {
+  if (shoe.length < 14) { shoe = shuffled(8); beads = []; }
+  const p = [], b = [];
+  p.push(shoe.pop()); b.push(shoe.pop()); p.push(shoe.pop()); b.push(shoe.pop());
+  const sum = cards => cards.reduce((t, c) => t + worth(c), 0) % 10, steps = [];
+  const p2 = sum(p), b2 = sum(b);
+  if (p2 >= 8 || b2 >= 8) steps.push(`${Math.max(p2, b2)} from two cards is a natural, so nobody draws.`);
+  else {
+    let third = null;
+    if (p2 <= 5) { p.push(shoe.pop()); third = worth(p[2]); steps.push(`The player has ${p2}, and 5 or less has to draw.`); }
+    else steps.push(`The player has ${p2}, and 6 or 7 has to stand.`);
+    const why = third === null ? 'the player stood' : `the player drew ${third === 1 ? 'an ace' : third === 8 ? 'an 8' : third ? 'a ' + third : 'a card worth 0'}`;
+    if (bankerDraws(b2, third)) { b.push(shoe.pop()); steps.push(`The banker has ${b2} and ${why}, so the banker draws.`); }
+    else steps.push(`The banker has ${b2} and ${why}, so the banker stands.`);
+  }
+  const pt = sum(p), bt = sum(b);
+  return { p, b, p2, b2, steps, pt, bt, winner: pt > bt ? 0 : bt > pt ? 1 : 2 };
+}
+const paid = (pick, winner) => pick === 2 ? (winner === 2 ? 800 : -100) : winner === 2 ? 0 : pick !== winner ? -100 : pick === 1 ? 95 : 100;
+function settle(hand) {
+  beads.push(hand.winner);
+  money += paid(bet, hand.winner);
+  played++;
+}
+async function deal() {
+  const id = ++dealing, hand = dealHand();
+  buttons($('moves'));
+  for (const side of ['p', 'b']) { $(side + '-cards').replaceChildren(); $(side + '-total').textContent = ''; $(side + '-hand').className = 'hand'; }
+  say('Two cards each.');
+  const put = async (side, i) => {
+    const card = cardElement(hand[side][i], true);
+    if (i === 2) card.classList.add('third');
+    $(side + '-cards').append(card);
+    await wait(170);
+    card.classList.remove('down');
+    await wait(230);
+  };
+  for (const [side, i] of [['p', 0], ['b', 0], ['p', 1], ['b', 1]]) { await put(side, i); if (id !== dealing) return; }
+  $('p-total').textContent = hand.p2;
+  $('b-total').textContent = hand.b2;
+  for (const step of hand.steps) {
+    say(step);
+    await wait(1100);
+    if (id !== dealing) return;
+    const side = step.startsWith('The player has') ? 'p' : step.startsWith('The banker') ? 'b' : '';
+    if (side && hand[side].length === 3 && (side === 'p' ? step.includes('draw') : step.endsWith('draws.'))) {
+      await put(side, 2);
+      if (id !== dealing) return;
+      $(side + '-total').textContent = side === 'p' ? hand.pt : hand.bt;
+      await wait(500);
+      if (id !== dealing) return;
+    }
+  }
+  settle(hand);
+  if (hand.winner < 2) $((hand.winner ? 'b' : 'p') + '-hand').classList.add('won');
+  const won = paid(bet, hand.winner);
+  say(`${hand.winner === 2 ? `Tie at ${hand.pt}` : `${SIDES[hand.winner]} wins ${Math.max(hand.pt, hand.bt)} to ${Math.min(hand.pt, hand.bt)}`}. ${won > 0 ? `You win $${won}.` : won ? 'You lose $100.' : 'Your bet comes back.'}`);
+  drawBeads();
+  record();
+  ready();
+}
+function rest() {
+  const id = ++dealing;
+  buttons($('moves'));
+  if (shoe.length < 14) { shoe = shuffled(8); beads = []; }
+  const before = money, start = played;
+  (function next() {
+    if (id !== dealing) return;
+    for (let i = calm.matches ? 100 : 1; i-- && shoe.length >= 14;) settle(dealHand());
+    drawBeads();
+    record();
+    if (shoe.length >= 14) return setTimeout(next, 45);
+    say(`That's the end of the shoe. ${played - start} hands, and you ${money === before ? 'broke even' : money > before ? `won ${signed(money - before).slice(1)}` : `lost ${signed(before - money).slice(1)}`}.`);
+    ready();
+  })();
+  say('Dealing the rest of the shoe.');
+}
+const ready = () => buttons($('moves'), ['Deal a hand', deal], ['Deal the rest of the shoe', rest]);
+picker($('bets'), { 1: 'Banker, pays 19 to 20', 0: 'Player, pays 1 to 1', 2: 'Tie, pays 8 to 1' }, '1', key => { bet = +key; money = played = 0; tips(); record(); });
+function tips() {
+  $('rule').textContent = ['Nearly as good as banker. It wins 44.6% of hands.', 'The best bet on the table, even after the 5% commission. It wins 45.9% of hands.', 'It looks tempting at 8 to 1, but ties only come up 9.5% of the time.'][bet];
+}
+tips();
+record();
+ready();
+say('Pick a side and deal. Nobody makes any decisions after that.');
+
+/* Four systems on the same shoes */
+const SYSTEMS = [['Always banker', '#d2540a'], ['Always player', '#257de0'], ['Follow the last winner', '#0f8a5f'], ['Bet against the last winner', '#8a1f6e'], ['Always tie', '#33494f']];
+const HANDS = 2e6;
+let sums, bets, points, hands = 0, run = 0, seen = false;
+// Card values only, shuffled one card at a time as they are needed.
+const quick = new Uint8Array(416);
+function refill() { let i = 0; for (let v = 0; v < 10; v++) for (let n = v ? 32 : 128; n--;) quick[i++] = v; }
+refill();
+function playShoe() {
+  let at = 0, last = 2;
+  const next = () => { const j = at + below(416 - at), v = quick[j]; quick[j] = quick[at]; quick[at++] = v; return v; };
+  while (at < 402) {
+    const p1 = next(), b1 = next();
+    let p = (p1 + next()) % 10, b = (b1 + next()) % 10;
+    if (p < 8 && b < 8) {
+      let third = null;
+      if (p <= 5) { third = next(); p = (p + third) % 10; }
+      if (bankerDraws(b, third)) b = (b + next()) % 10;
+    }
+    const w = p > b ? 0 : b > p ? 1 : 2;
+    sums[0] += paid(1, w); sums[1] += paid(0, w); sums[4] += paid(2, w);
+    bets[0]++; bets[1]++; bets[4]++;
+    if (last !== 2) { sums[2] += paid(last, w); sums[3] += paid(1 - last, w); bets[2]++; bets[3]++; }
+    if (w !== 2) last = w;
+    hands++;
+  }
+}
+const cost = i => bets[i] ? -sums[i] / bets[i] : 0;
+function drawSystems() {
+  const small = $('chart').clientWidth < 600, W = small ? 400 : 1000, H = small ? 300 : 380, L = 50, R = W - 16, T = 14, B = H - 56;
+  const lo = Math.log(500), hi = Math.log(HANDS), x = n => L + (R - L) * (Math.log(n) - lo) / (hi - lo), y = c => B - (B - T) * (Math.max(-3, Math.min(6, c)) + 3) / 9;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Average cost of a $100 bet for four systems as more hands are dealt">`;
+  for (const c of [-2, 0, 2, 4, 6]) s += `<path d="M${L} ${y(c)}H${R}" stroke="${c ? '#e4eaeb' : '#9fb0b3'}"/><text x="${L - 9}" y="${y(c) + 4}" text-anchor="end">${c < 0 ? '−' : ''}$${Math.abs(c)}</text>`;
+  for (const n of [1e3, 1e4, 1e5, 1e6]) s += `<text x="${x(n)}" y="${B + 22}" text-anchor="middle">${num(n)}</text>`;
+  s += `<text x="${(L + R) / 2}" y="${B + 46}" text-anchor="middle">Hands dealt</text>`;
+  s += `<rect x="${L}" y="${y(1.24)}" width="${R - L}" height="${y(1.06) - y(1.24)}" fill="#0d2b32" fill-opacity=".25"/>`;
+  for (let i = 0; i < 4; i++) if (points.length > 1) s += `<polyline fill="none" stroke="${SYSTEMS[i][1]}" stroke-width="2.5" stroke-linejoin="round" points="${points.map(p => x(p[0]).toFixed(1) + ',' + y(p[1][i]).toFixed(1)).join(' ')}"/>`;
+  $('chart').innerHTML = s + '</svg>';
+  $('hands').textContent = `${num(hands)} hands dealt`;
+  $('results').innerHTML = SYSTEMS.map(([name, colour], i) => `<tr><th scope="row"><span class="key" style="background:${colour}"></span>${name}</th><td class="num">${bets[i] ? '$' + cost(i).toFixed(2) : '–'}</td><td class="num">${['$1.06', '$1.24', 'in between', 'in between', '$14.36'][i]}</td></tr>`).join('');
+}
+function simulate() {
+  const id = ++run, began = performance.now();
+  sums = [0, 0, 0, 0, 0]; bets = [0, 0, 0, 0, 0]; points = []; hands = 0;
+  $('run').disabled = true;
+  (function frame() {
+    if (id !== run) return;
+    const fast = calm.matches || document.hidden, done = fast ? 1 : Math.min(1, (performance.now() - began) / 5000);
+    const due = 500 * (HANDS / 500) ** done, stop = performance.now() + (fast ? 300 : 30);
+    while (hands < due && performance.now() < stop) playShoe();
+    points.push([Math.min(HANDS, hands), [0, 1, 2, 3].map(cost)]);
+    drawSystems();
+    if (hands < HANDS) return requestAnimationFrame(frame);
+    $('run').disabled = false;
+  })();
+}
+sums = [0, 0, 0, 0, 0]; bets = [0, 0, 0, 0, 0]; points = [];
+drawSystems();
+$('run').onclick = simulate;
+whenSeen($('chart'), simulate);
+
+/* What each bet costs */
+const COSTS = [['Banker', '19 to 20', 1.06], ['Player', '1 to 1', 1.24], ['Banker without commission', '1 to 1, half on a 6', 1.46], ['Tie at 9 to 1', '9 to 1', 4.84], ['Dragon 7', '40 to 1', 7.61], ['Panda 8', '25 to 1', 10.19], ['Player or banker pair', '11 to 1', 10.36], ['Tie at 8 to 1', '8 to 1', 14.36]];
+$('costs').innerHTML = COSTS.map(([name, pays, c], i) => `<li style="--w:${c / 14.36};--i:${i}"><span>${name}<small>pays ${pays}</small></span><i${c < 1.3 ? ' class="good"' : ''}></i><b>$${c.toFixed(2)}</b></li>`).join('');
+whenSeen($('costs'), () => $('costs').classList.add('grown'));
+
+/* The banker's rule */
+const THIRDS = ['Stood', '10', 'A', '2', '3', '4', '5', '6', '7', '8', '9'];
+let spot = [6, 0];
+function drawRule() {
+  const rows = GAIN.map((row, total) => `<tr><th scope="row">${total}</th>${row.map((gain, j) => {
+    const draws = bankerDraws(total, j ? j - 1 : null), wrong = draws !== gain > 0;
+    return `<td><button type="button" data-spot="${total},${j}" class="${draws ? 'draw' : 'stand'}${wrong ? ' wrong' : ''}" aria-pressed="${spot[0] === total && spot[1] === j}" aria-label="Banker ${total}, player ${j ? 'drew ' + THIRDS[j] : 'stood'}: ${draws ? 'draw' : 'stand'}">${draws ? 'D' : 'S'}</button></td>`;
+  }).join('')}</tr>`).join('');
+  $('rule-grid').innerHTML = `<thead><tr><th scope="col">Banker</th>${THIRDS.map(t => `<th scope="col">${t}</th>`).join('')}</tr></thead><tbody>${rows}</tbody>`;
+  const [total, j] = spot, gain = GAIN[total][j], draws = bankerDraws(total, j ? j - 1 : null), wrong = draws !== gain > 0;
+  $('rule-says').innerHTML = `<strong>Banker has ${total}, player ${j ? `drew ${THIRDS[j] === 'A' ? 'an ace' : THIRDS[j] === '8' ? 'an 8' : THIRDS[j] === '10' ? 'a 10 or picture' : 'a ' + THIRDS[j]}` : 'stood'}: the rule says ${draws ? 'draw' : 'stand'}.</strong>` +
+    `Drawing ${gain > 0 ? 'gains' : 'loses'} the banker ${Math.abs(gain).toFixed(1)} cents for every dollar bet, compared with standing. ${wrong ? 'So the rule gets this one wrong.' : Math.abs(gain) < 1 ? 'This one is very close.' : 'The rule is right.'}`;
+}
+$('rule-grid').addEventListener('click', e => {
+  const key = e.target.dataset.spot;
+  if (!key) return;
+  spot = key.split(',').map(Number);
+  drawRule();
+  $('rule-grid').querySelector(`[data-spot="${key}"]`).focus({ preventScroll: true });
+});
+drawRule();
+
+/* Rig the shoe: counts every possible hand from whatever cards are left */
+const left = [128, 32, 32, 32, 32, 32, 32, 32, 32, 32], NAMES = ['10 J Q K', 'Aces', '2s', '3s', '4s', '5s', '6s', '7s', '8s', '9s'];
+function countWays() {
+  const c = left.slice(), size = c.reduce((a, b) => a + b), out = [0, 0, 0];
+  const end = (p, b, n) => { out[p > b ? 0 : b > p ? 1 : 2] += n; };
+  for (let p1 = 0; p1 < 10; p1++) { const n1 = c[p1]--; if (n1 > 0) for (let p2 = p1; p2 < 10; p2++) { const n2 = c[p2]--; if (n2 > 0) for (let b1 = 0; b1 < 10; b1++) { const n3 = c[b1]--; if (n3 > 0) for (let b2 = b1; b2 < 10; b2++) {
+    const n4 = c[b2]--, p = (p1 + p2) % 10, b = (b1 + b2) % 10;
+    if (n4 > 0) {
+      const n = n1 * n2 * n3 * n4 * (p1 === p2 ? 1 : 2) * (b1 === b2 ? 1 : 2);
+      if (p >= 8 || b >= 8 || (p >= 6 && !bankerDraws(b, null))) end(p, b, n * (size - 4) * (size - 5));
+      else if (p >= 6) for (let d = 0; d < 10; d++) end(p, (b + d) % 10, n * c[d] * (size - 5));
+      else for (let t = 0; t < 10; t++) {
+        const n5 = c[t]--, now = (p + t) % 10;
+        if (n5 > 0) { if (bankerDraws(b, t)) for (let d = 0; d < 10; d++) end(now, (b + d) % 10, n * n5 * c[d]); else end(now, b, n * n5 * (size - 5)); }
+        c[t]++;
+      }
+    }
+    c[b2]++;
+  } c[b1]++; } c[p2]++; } c[p1]++; }
+  return out;
+}
+function drawRig() {
+  const size = left.reduce((a, b) => a + b);
+  left.forEach((n, i) => { $('left-' + i).textContent = n; });
+  if (size < 6) { $('rig-says').innerHTML = '<strong>That\'s not enough cards.</strong>A hand can take up to six.'; $('rig').innerHTML = ''; return; }
+  const [p, b, t] = countWays(), all = p + b + t;
+  const edges = [['Banker', (.95 * b - p) / all], ['Player', (p - b) / all], ['Tie', (8 * t - p - b) / all]];
+  $('rig').innerHTML = edges.map(([name, e]) => `<li class="${e > 0 ? 'up' : ''}"><span>${name}</span><b>${e > 0 ? '+' : '−'}$${Math.abs(100 * e).toFixed(2)}</b><small>per $100</small></li>`).join('');
+  const best = edges.reduce((a, c) => c[1] > a[1] ? c : a), changed = size !== 416;
+  $('rig-says').innerHTML = best[1] > 0 ? `<strong>You'd have an edge on ${best[0].toLowerCase()}.</strong>A real shoe almost never gets this lopsided.`
+    : changed ? '<strong>The house still wins every bet.</strong>Keep taking cards out and see how far you have to go.' : '<strong>This is a full shoe of eight decks.</strong>Take cards out and see if you can find a bet that beats the house.';
+}
+$('ranks').innerHTML = NAMES.map((name, i) => `<label class="slide"><span>${name}</span><output id="left-${i}"></output><input type="range" min="0" max="${left[i]}" value="${left[i]}" data-rank="${i}"></label>`).join('');
+$('ranks').addEventListener('input', e => { left[e.target.dataset.rank] = +e.target.value; drawRig(); });
+function setShoe(counts) { counts.forEach((n, i) => { left[i] = n; $('ranks').querySelector(`[data-rank="${i}"]`).value = n; }); drawRig(); }
+buttons($('presets'), ['Full shoe', () => setShoe([128, 32, 32, 32, 32, 32, 32, 32, 32, 32])], ['No 4s', () => setShoe([128, 32, 32, 32, 0, 32, 32, 32, 32, 32])], ['No 6s', () => setShoe([128, 32, 32, 32, 32, 32, 0, 32, 32, 32])], ['Only even cards', () => setShoe([128, 0, 32, 0, 32, 0, 32, 0, 32, 0])]);
+drawRig();
+onWidth(drawSystems);
+</script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 440" role="img" aria-label="Perfect card counting is nearly worthless here" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+  <rect width="860" height="440" fill="#ffffff"/>
+  <text x="32.0" y="40.0" font-size="19" fill="#191919" text-anchor="start" font-weight="600">Perfect card counting is nearly worthless here</text>
+  <text x="32.0" y="63.0" font-size="13" fill="#666666" text-anchor="start" font-weight="400">Edge on the best bet as the shoe runs down, over 245,396 hands. Only 0.6% of hands were worth a bet.</text>
+  <line x1="84.0" y1="366.0" x2="640.0" y2="366.0" stroke="#e7e7e7" stroke-width="1"/>
+  <text x="74.0" y="370.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400">-2.0%</text>
+  <line x1="84.0" y1="321.0" x2="640.0" y2="321.0" stroke="#e7e7e7" stroke-width="1"/>
+  <text x="74.0" y="325.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400">-1.5%</text>
+  <line x1="84.0" y1="276.0" x2="640.0" y2="276.0" stroke="#e7e7e7" stroke-width="1"/>
+  <text x="74.0" y="280.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400">-1.0%</text>
+  <line x1="84.0" y1="231.0" x2="640.0" y2="231.0" stroke="#e7e7e7" stroke-width="1"/>
+  <text x="74.0" y="235.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400">-0.5%</text>
+  <line x1="84.0" y1="186.0" x2="640.0" y2="186.0" stroke="#666666" stroke-width="1"/>
+  <text x="74.0" y="190.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400">0</text>
+  <line x1="84.0" y1="141.0" x2="640.0" y2="141.0" stroke="#e7e7e7" stroke-width="1"/>
+  <text x="74.0" y="145.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400">+0.5%</text>
+  <line x1="84.0" y1="96.0" x2="640.0" y2="96.0" stroke="#e7e7e7" stroke-width="1"/>
+  <text x="74.0" y="100.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400">+1.0%</text>
+  <path d="M101.4,281.3 L136.1,281.3 L170.9,281.2 L205.6,280.7 L240.4,280.1 L275.1,279.6 L309.9,279.0 L344.6,278.3 L379.4,277.5 L414.1,276.3 L448.9,274.7 L483.6,272.5 L518.4,269.8 L553.1,265.7 L587.9,255.7 L622.6,212.2" fill="none" stroke="#257de0" stroke-width="2" stroke-opacity="1" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M101.4,272.1 L136.1,267.2 L170.9,263.3 L205.6,260.2 L240.4,255.6 L275.1,249.7 L309.9,247.8 L344.6,246.3 L379.4,242.3 L414.1,220.4 L448.9,218.8 L483.6,200.2 L518.4,96.0 L553.1,96.0 L587.9,96.0 L622.6,96.0" fill="none" stroke="#d2540a" stroke-width="2" stroke-opacity="1" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="84.0" y="388.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">0%</text>
+  <text x="223.0" y="388.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">25%</text>
+  <text x="362.0" y="388.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">50%</text>
+  <text x="501.0" y="388.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">75%</text>
+  <text x="640.0" y="388.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">100%</text>
+  <text x="362.0" y="414.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">How much of the shoe has been dealt</text>
+  <text x="654.0" y="100.0" font-size="14" fill="#191919" text-anchor="start" font-weight="600">Luckiest hand</text>
+  <text x="654.0" y="117.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">off the top of the chart</text>
+  <text x="654.0" y="216.2" font-size="14" fill="#191919" text-anchor="start" font-weight="600">Average hand</text>
+  <text x="654.0" y="233.2" font-size="12" fill="#666666" text-anchor="start" font-weight="400">always a losing bet</text>
+</svg>

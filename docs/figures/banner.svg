@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 300" role="img" aria-label="Baccarat Lab. Cards are dealt to the player and the banker until one side wins." font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+  <style>
+    .c0 { animation: c0 9s cubic-bezier(.3, .7, .3, 1) infinite; }
+    @keyframes c0 { 0%, 4.4% { transform: translate(94.89999999999999px, -80.3px); opacity: 0; } 9.4%, 100% { transform: none; opacity: 1; } }
+    .c1 { animation: c1 9s cubic-bezier(.3, .7, .3, 1) infinite; }
+    @keyframes c1 { 0%, 9.4% { transform: translate(94.89999999999999px, -80.3px); opacity: 0; } 14.4%, 100% { transform: none; opacity: 1; } }
+    .c2 { animation: c2 9s cubic-bezier(.3, .7, .3, 1) infinite; }
+    @keyframes c2 { 0%, 14.4% { transform: translate(94.89999999999999px, -80.3px); opacity: 0; } 19.4%, 100% { transform: none; opacity: 1; } }
+    .c3 { animation: c3 9s cubic-bezier(.3, .7, .3, 1) infinite; }
+    @keyframes c3 { 0%, 19.4% { transform: translate(94.89999999999999px, -80.3px); opacity: 0; } 24.4%, 100% { transform: none; opacity: 1; } }
+    .c4 { animation: c4 9s cubic-bezier(.3, .7, .3, 1) infinite; }
+    @keyframes c4 { 0%, 31.1% { transform: translate(94.89999999999999px, -80.3px); opacity: 0; } 36.1%, 100% { transform: none; opacity: 1; } }
+    .c5 { animation: c5 9s cubic-bezier(.3, .7, .3, 1) infinite; }
+    @keyframes c5 { 0%, 36.1% { transform: translate(94.89999999999999px, -80.3px); opacity: 0; } 41.1%, 100% { transform: none; opacity: 1; } }
+    .t0 { transform-box: fill-box; transform-origin: center; animation: t0 9s cubic-bezier(.3, .7, .3, 1) infinite; }
+    @keyframes t0 { 0%, 51.1% { transform: scale(0); } 54.1% { transform: scale(1.15); } 56.1%, 100% { transform: scale(1); } }
+    .t1 { transform-box: fill-box; transform-origin: center; animation: t1 9s cubic-bezier(.3, .7, .3, 1) infinite; }
+    @keyframes t1 { 0%, 54.4% { transform: scale(0); } 57.4% { transform: scale(1.15); } 59.4%, 100% { transform: scale(1); } }
+    .fade { animation: fade 9s linear infinite; }
+    @keyframes fade { 0%, 94% { opacity: 1; } 98%, 100% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .fade, .fade * { animation: none; } }
+  </style>
+  <rect width="1000" height="300" rx="14" fill="#0f3d33"/>
+  <text x="56" y="110" font-size="52" font-weight="800" fill="#fff" letter-spacing="-1.5">Baccarat</text>
+  <text x="56" y="164" font-size="52" font-weight="800" fill="#fff" letter-spacing="-1.5">Lab</text>
+  <text x="58" y="207" font-size="21" fill="#cfe3dc">Every bet, solved exactly.</text>
+  <text x="58" y="235" font-size="21" fill="#cfe3dc">Is there a best strategy at all?</text>
+  <g class="fade">
+    <g><g class="c0"><rect x="520.0" y="98.0" width="54.75" height="76.6" rx="4.9" fill="#fff" stroke="#0d2b32" stroke-width="1.5"/><text x="547.4" y="132.5" font-size="24" font-weight="750" fill="#c22f1f" text-anchor="middle">4</text><text x="547.4" y="160.9" font-size="24" fill="#c22f1f" text-anchor="middle">♥&#xFE0E;</text></g></g>
+    <g><g class="c1"><rect x="746.3" y="98.0" width="54.75" height="76.6" rx="4.9" fill="#fff" stroke="#0d2b32" stroke-width="1.5"/><text x="773.7" y="132.5" font-size="24" font-weight="750" fill="#0d2b32" text-anchor="middle">9</text><text x="773.7" y="160.9" font-size="24" fill="#0d2b32" text-anchor="middle">♠&#xFE0E;</text></g></g>
+    <g><g class="c2"><rect x="582.8" y="98.0" width="54.75" height="76.6" rx="4.9" fill="#fff" stroke="#0d2b32" stroke-width="1.5"/><text x="610.2" y="132.5" font-size="24" font-weight="750" fill="#0d2b32" text-anchor="middle">A</text><text x="610.2" y="160.9" font-size="24" fill="#0d2b32" text-anchor="middle">♣&#xFE0E;</text></g></g>
+    <g><g class="c3"><rect x="809.1" y="98.0" width="54.75" height="76.6" rx="4.9" fill="#fff" stroke="#0d2b32" stroke-width="1.5"/><text x="836.5" y="132.5" font-size="24" font-weight="750" fill="#c22f1f" text-anchor="middle">4</text><text x="836.5" y="160.9" font-size="24" fill="#c22f1f" text-anchor="middle">♦&#xFE0E;</text></g></g>
+    <g transform="rotate(90 683.9 136.3)"><g class="c4"><rect x="656.5" y="98.0" width="54.75" height="76.6" rx="4.9" fill="#fff" stroke="#0d2b32" stroke-width="1.5"/><text x="683.9" y="132.5" font-size="24" font-weight="750" fill="#c22f1f" text-anchor="middle">3</text><text x="683.9" y="160.9" font-size="24" fill="#c22f1f" text-anchor="middle">♦&#xFE0E;</text></g></g>
+    <g transform="rotate(90 910.2 136.3)"><g class="c5"><rect x="882.8" y="98.0" width="54.75" height="76.6" rx="4.9" fill="#fff" stroke="#0d2b32" stroke-width="1.5"/><text x="910.2" y="132.5" font-size="24" font-weight="750" fill="#0d2b32" text-anchor="middle">6</text><text x="910.2" y="160.9" font-size="24" fill="#0d2b32" text-anchor="middle">♣&#xFE0E;</text></g></g>
+    <text x="579" y="86" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle">Player</text>
+    <g class="t0"><circle cx="579" cy="207" r="19" fill="#ffffff" stroke="#0d2b32" stroke-width="1.8"/><text x="579" y="214" font-size="21" font-weight="800" fill="#0d2b32" text-anchor="middle">8</text></g>
+    <text x="805" y="86" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle">Banker</text>
+    <g class="t1"><circle cx="805" cy="207" r="19" fill="#f2c230" stroke="#0d2b32" stroke-width="1.8"/><text x="805" y="214" font-size="21" font-weight="800" fill="#0d2b32" text-anchor="middle">9</text></g>
+  </g>
+</svg>
